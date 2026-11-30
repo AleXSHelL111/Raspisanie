@@ -353,6 +353,21 @@ button:focus-visible,a.btn:focus-visible,input:focus-visible,textarea:focus-visi
 .entry-vpn{border:1px solid #e34b55;border-radius:12px;background:rgba(227,75,85,.09);padding:10px 12px;margin:0 0 14px;font-size:14px;line-height:1.4;color:var(--text);font-weight:650}
 .entry-error{font-size:14px;color:var(--secondary);margin:4px 0}
 .entry-submit{margin-top:10px;border-radius:12px}
+.entry-telegram{margin-top:12px;border-radius:12px}
+.btn.telegram-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#0078b7;color:#fff;border:1px solid #0078b7;min-height:44px;height:auto;padding:10px 14px;font-weight:750}
+.btn.telegram-btn:hover{background:#006a9f;border-color:#006a9f}
+.telegram-btn svg{width:22px;height:22px;flex:none}
+.avatar-telegram{display:inline-flex;position:relative;flex:none;vertical-align:middle}
+.avatar-telegram-badge{position:absolute;display:grid;place-items:center;right:-3px;bottom:-3px;width:22px;height:22px;background:#0078b7;color:#fff;border:2px solid var(--panel,var(--bg));border-radius:50%;box-shadow:0 0 0 1px var(--stroke);z-index:1}
+.avatar-telegram-badge svg{width:13px;height:13px}
+.profile-avatar-button .avatar-telegram-badge{width:16px;height:16px;right:-2px;bottom:-2px}
+.profile-avatar-button .avatar-telegram-badge svg{width:9px;height:9px}
+.profile-account-head{display:grid;gap:14px;margin-top:12px}
+.profile-account-head .profile-identity{margin:0}
+.telegram-dialog{display:grid;gap:12px}
+.telegram-dialog h2,.telegram-dialog p{margin:0}
+.telegram-dialog .btn{min-height:44px;height:auto;padding:10px 12px}
+.telegram-dialog .entry-form{gap:8px}
 .entry-language{position:absolute;inset-block-start:max(14px,env(safe-area-inset-top));inset-inline-end:24px}
 .surface-icon{width:43px;height:43px;border-radius:12px}
 .surface-icon .i{width:22px;height:22px}
@@ -1406,6 +1421,111 @@ function defaultLanguage() {
   return LANGS.some((l) => l[0] === n) ? n : 'ru';
 }
 let LANG = LS.get('lang', null) || defaultLanguage();
+Object.assign(I18N, {
+  "Фамилия необязательна": {
+    "en": "Last name is optional",
+    "de": "Nachname ist optional",
+    "fr": "Le nom de famille est facultatif",
+    "es": "El apellido es opcional",
+    "ar": "اسم العائلة اختياري",
+    "zh": "姓氏为选填项"
+  },
+  "Введите имя": {
+    "en": "Enter your name",
+    "de": "Gib deinen Namen ein",
+    "fr": "Saisissez votre prénom",
+    "es": "Introduce tu nombre",
+    "ar": "أدخل اسمك",
+    "zh": "请输入你的名字"
+  },
+  "Войти через Telegram": {
+    "en": "Log in with Telegram",
+    "de": "Mit Telegram anmelden",
+    "fr": "Se connecter avec Telegram",
+    "es": "Entrar con Telegram",
+    "ar": "تسجيل الدخول عبر تيليجرام",
+    "zh": "使用 Telegram 登录"
+  },
+  "Привязать Telegram": {
+    "en": "Link Telegram",
+    "de": "Telegram verbinden",
+    "fr": "Associer Telegram",
+    "es": "Vincular Telegram",
+    "ar": "ربط تيليجرام",
+    "zh": "关联 Telegram"
+  },
+  "Отвязать Telegram": {
+    "en": "Unlink Telegram",
+    "de": "Telegram trennen",
+    "fr": "Dissocier Telegram",
+    "es": "Desvincular Telegram",
+    "ar": "إلغاء ربط تيليجرام",
+    "zh": "解除 Telegram 关联"
+  },
+  "Telegram привязан": {
+    "en": "Telegram connected",
+    "de": "Telegram verbunden",
+    "fr": "Telegram associé",
+    "es": "Telegram vinculado",
+    "ar": "تم ربط تيليجرام",
+    "zh": "已关联 Telegram"
+  },
+  "Открыть Telegram": {
+    "en": "Open Telegram",
+    "de": "Telegram öffnen",
+    "fr": "Ouvrir Telegram",
+    "es": "Abrir Telegram",
+    "ar": "فتح تيليجرام",
+    "zh": "打开 Telegram"
+  },
+  "Добавить пароль": {
+    "en": "Add a password",
+    "de": "Passwort hinzufügen",
+    "fr": "Ajouter un mot de passe",
+    "es": "Añadir una contraseña",
+    "ar": "إضافة كلمة مرور",
+    "zh": "添加密码"
+  },
+  "Установите пароль для входа в КГМУ.": {
+    "en": "Set a password to sign in to KGMU.", "de": "Lege ein Passwort für die Anmeldung bei KGMU fest.",
+    "fr": "Définissez un mot de passe pour vous connecter à KGMU.", "es": "Crea una contraseña para iniciar sesión en KGMU.",
+    "ar": "عيّن كلمة مرور لتسجيل الدخول إلى КГМУ.", "zh": "请设置用于登录 KGMU 的密码。"
+  },
+  "У меня уже есть аккаунт": {
+    "en": "I already have an account",
+    "de": "Ich habe bereits ein Konto",
+    "fr": "J’ai déjà un compte",
+    "es": "Ya tengo una cuenta",
+    "ar": "لدي حساب بالفعل",
+    "zh": "我已有账号"
+  },
+  "Подтвердите действие в Telegram.": {
+    "en": "Confirm in Telegram.", "de": "Bestätige die Aktion in Telegram.", "fr": "Confirmez dans Telegram.",
+    "es": "Confirma en Telegram.", "ar": "أكّد الإجراء في تيليجرام.", "zh": "请在 Telegram 中确认。"
+  },
+  "Проверяем подтверждение Telegram…": {
+    "en": "Checking Telegram confirmation…", "de": "Telegram-Bestätigung wird geprüft…", "fr": "Vérification de la confirmation Telegram…",
+    "es": "Comprobando la confirmación de Telegram…", "ar": "جارٍ التحقق من تأكيد تيليجرام…", "zh": "正在验证 Telegram 确认…"
+  },
+  "Войдите с паролем и привяжите Telegram в профиле.": {
+    "en": "Log in with your password, then link Telegram in your profile."
+  },
+  "Вход через Telegram пока не настроен на сервере": {
+    "en": "Telegram login is not configured on the server yet."
+  },
+  "Не удалось подтвердить вход через Telegram. Попробуйте начать заново.": {
+    "en": "Could not confirm Telegram login. Please start again."
+  },
+  "К профилю уже привязан Telegram": {
+    "en": "Telegram is already linked to this profile."
+  },
+  "Этот Telegram уже привязан к другому профилю КГМУ": {
+    "en": "This Telegram account is already linked to a different KGMU profile."
+  },
+  "Подтвердите удаление профиля и облачной копии через Telegram.": {
+    "en": "Confirm deletion of the profile and its cloud backup via Telegram."
+  }
+});
 function tr(k, ...a) {
   let s = LANG === 'ru' ? k : (I18N[k] && I18N[k][LANG]) || k;
   a.forEach((x, i) => { s = s.split('{' + i + '}').join(x); });
@@ -2121,14 +2241,24 @@ const AVATAR_EMOJI = ['🦊', '🐼', '🐱', '🐶', '🦁', '🐸', '🐧', '�
 const AVATAR_COLORS = ['#00E5FF', '#FF2E97', '#B98CFF', '#3DFF7A', '#FFCF4D', '#FF8A3D', '#5CD6FF', '#FF4060'];
 const ERRORS = {
   auth: 'Сессия истекла — войдите снова', bad_login: 'Неверное имя пользователя или пароль', username_taken: 'Это имя пользователя уже занято',
-  bad_username: 'Имя пользователя: 3–24 символа — латинские буквы, цифры, «_» и «.»', bad_fullname: 'Введите полное имя: имя и фамилию',
+  bad_username: 'Имя пользователя: 3–24 символа — латинские буквы, цифры, «_» и «.»', bad_fullname: 'Введите имя',
   password_short: 'Пароль — минимум 4 символа', bad_password: 'Неверный пароль', too_big: 'Слишком большая копия',
   network: 'Нет связи с сервером', no_server: 'Сначала укажите адрес сервера', busy: 'Сервер занят — попробуйте через минуту',
+  telegram_unavailable: 'Вход через Telegram пока не настроен на сервере',
+  telegram_retry: 'Не удалось подтвердить вход через Telegram. Попробуйте начать заново.',
+  telegram_linked: 'К профилю уже привязан Telegram',
+  telegram_linked_elsewhere: 'Этот Telegram уже привязан к другому профилю КГМУ',
 };
 const USERNAME_RE = /^[a-z0-9_.]{3,24}$/;
 const normUsername = (s) => String(s || '').trim().replace(/^@/, '').toLowerCase();
 const avatarParts = (a) => { const [e, c] = String(a || '').split('|'); return [e || '🙂', /^#[0-9a-f]{6}$/i.test(c) ? c : '#B7A3FF']; };
-const avatarHtml = (a, size = 44) => { const [e, c] = avatarParts(a); return `<span class="ava" style="--c:${c};width:${size}px;height:${size}px;font-size:${Math.round(size * 0.52)}px">${esc(e)}</span>`; };
+const TELEGRAM_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 3.2 2.5 10.5c-1.3.5-1.3 1.3-.2 1.7l4.8 1.5L18.3 6.6c.5-.3 1-.1.6.2l-9.1 8.3-.4 4.8c.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.6c.9.5 1.5.2 1.7-.8l3.3-15.6c.3-1.2-.5-1.7-1.1-1.2Z"/></svg>';
+function avatarHtml(a, size = 44, telegramLinked = false) {
+  const [e, c] = avatarParts(a);
+  const avatar = `<span class="ava" style="--c:${c};width:${size}px;height:${size}px;font-size:${Math.round(size * 0.52)}px">${esc(e)}</span>`;
+  if (!telegramLinked) return avatar;
+  return `<span class="avatar-telegram">${avatar}<span class="avatar-telegram-badge" role="img" aria-label="${tr('Telegram привязан')}">${TELEGRAM_ICON}</span></span>`;
+}
 const isoToEd = (s) => { const [y, m, d] = String(s).split('-').map(Number); return ed(y, m, d); };
 const fmtWhen = (s) => { const d = new Date(s); if (isNaN(d)) return ''; const e = ed(d.getFullYear(), d.getMonth() + 1, d.getDate()); return `${relDay(e)}, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 function saveCloud() {
@@ -2173,14 +2303,15 @@ async function api(action, params) {
       const r = await fetch(C.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, token }, params || {})), signal: ctl ? ctl.signal : undefined });
       j = await r.json();
     } finally { clearTimeout(timer); }
-  } catch (e) { throw new Error(tr(e && e.name === 'AbortError' ? 'Сервер не отвечает — попробуйте чуть позже' : ERRORS.network)); }
+  } catch (e) { throw Object.assign(new Error(tr(e && e.name === 'AbortError' ? 'Сервер не отвечает — попробуйте чуть позже' : ERRORS.network)), { code: 'transport' }); }
   if (token !== C.token) throw new Error(tr(ERRORS.auth));
   if (!j.ok) {
     if (j.error === 'auth' && token && action !== 'logout') {
       C.authError = tr(ERRORS.auth);
       endSession();
     }
-    throw new Error(ERRORS[j.error] ? tr(ERRORS[j.error]) : tr('Ошибка сервера: {0}', j.error));
+    if (j.error === 'unknown_action' && action.startsWith('telegram')) throw new Error(tr(ERRORS.telegram_unavailable));
+    throw Object.assign(new Error(ERRORS[j.error] ? tr(ERRORS[j.error]) : tr('Ошибка сервера: {0}', j.error)), { code: j.error });
   }
   return j;
 }
@@ -2414,7 +2545,7 @@ if (nativeHost) {
   window.kgmuGoBack = () => {
     if (finishControl()) return true;
     if (S.uniSetup) { officialBack(); return true; }
-    if (S.modal) S.modal = null;
+    if (S.modal) { forgetTelegram(S.modal); S.modal = null; }
     else if (S.settings) S.settings = false;
     else if (hasSession() && S.tab !== 'today') S.tab = 'today';
     else return false;
@@ -2801,7 +2932,7 @@ function authScreen() {
       <h2 id="entry-title">${reg ? tr('Создать профиль') : tr('Вход в профиль')}</h2>
       <p class="entry-vpn" role="note">${tr('Рекомендуем выключить VPN перед использованием приложения')}</p>
       <form class="entry-form" id="accountForm" novalidate aria-busy="${C.busy === 'auth'}">
-        ${reg ? `<label for="auFull">${tr('Полное имя')}</label><input class="field" id="auFull" data-keep autocomplete="name" placeholder="${tr('Имя и фамилия')}" required>` : ''}
+        ${reg ? `<label for="auFull">${tr('Имя')}</label><input class="field" id="auFull" data-keep autocomplete="name" maxlength="80" placeholder="${tr('Фамилия необязательна')}" required>` : ''}
         <label for="auUser">${tr('Имя пользователя')}</label>
         <input class="field" id="auUser" data-keep autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="25" placeholder="@anna.ivanova" aria-describedby="usernameHint" required>
         <div class="entry-hint" id="usernameHint">${tr('Имя пользователя должно начинаться с @')}${reg ? '<br>' + tr('3–24 символа: латинские буквы, цифры, «_» и «.»') : ''}</div>
@@ -2810,6 +2941,7 @@ function authScreen() {
         ${C.authError ? `<p class="entry-error" role="alert">${esc(C.authError)}</p>` : ''}
         <button class="btn entry-submit" type="submit" ${C.busy ? 'disabled' : ''}>${C.busy === 'auth' ? tr('Подождите…') : reg ? tr('Создать профиль') : tr('Войти')}</button>
       </form>
+      <button class="btn telegram-btn entry-telegram" type="button" data-act="telegramStart" data-v="login" ${C.busy ? 'disabled' : ''}>${TELEGRAM_ICON}${tr(C.busy === 'telegram' ? 'Подождите…' : 'Войти через Telegram')}</button>
       ${serverCard()}
     </section>
     <button class="iconbtn entry-language" type="button" data-act="lang" aria-label="${tr('Язык')}">${LANG.toUpperCase()}</button>
@@ -2817,10 +2949,15 @@ function authScreen() {
 }
 function screenProfile() {
   const u = C.user;
-  let h = `<section class="card profile-identity">${avatarHtml(u.avatar, 62)}
+  const passwordNeeded = u.telegramLinked && u.hasPassword === false;
+  let h = `<section class="card profile-account-head"><div class="profile-identity">${avatarHtml(u.avatar, 62, u.telegramLinked)}
     <div class="grow"><h1>${esc(u.fullName)}</h1><span>@${esc(u.username)}</span></div>
+  </div><button class="btn ${u.telegramLinked ? 'out' : 'telegram-btn'}" type="button"
+    data-act="${u.telegramLinked && !passwordNeeded ? 'telegramUnlink' : 'telegramStart'}" data-v="${passwordNeeded ? 'unlink' : 'link'}" ${C.busy ? 'disabled' : ''}>
+    ${u.telegramLinked ? '' : TELEGRAM_ICON}${tr(u.telegramLinked ? 'Отвязать Telegram' : 'Привязать Telegram')}
+  </button>
   </section>` + profileSchedule() + `<div class="card profile-edit">
-    ${C.editing ? `<div class="lbl">${tr('Полное имя')}</div><input class="field" id="pfFull" data-keep value="${esc(u.fullName)}">
+    ${C.editing ? `<div class="lbl">${tr('Имя')}</div><input class="field" id="pfFull" data-keep maxlength="80" value="${esc(u.fullName)}" placeholder="${tr('Фамилия необязательна')}">
       <div class="lbl">${tr('Имя пользователя')}</div><div class="uname"><span>@</span><input class="field" id="pfUser" data-keep autocapitalize="off" spellcheck="false" value="${esc(u.username)}"></div>
       ${avatarPicker(C.avatar || u.avatar)}
       <div class="lbl">${tr('Сменить пароль (необязательно)')}</div>
@@ -2849,6 +2986,7 @@ function backupCard() {
 
 /* ----- Модальные окна облака ----- */
 function cloudModal(m) {
+  if (m.type === 'telegram') return telegramDialog(m);
   if (m.type === 'restoreAsk') return `<div class="scrim dialog-wrap" data-act="close"><div class="dialog" data-stop>
     <div style="font-size:20px;font-weight:800">${tr('Найдена копия в облаке')}</div>
     <div class="muted" style="margin-top:8px">${tr('Сохранено: {0}. Загрузить ДЗ, правки и настройки на это устройство? Текущие данные будут заменены.', fmtWhen(m.updated))}</div>
@@ -2857,7 +2995,190 @@ function cloudModal(m) {
   return null;
 }
 
+function telegramDialog(m) {
+  const title = m.profile ? 'Создать профиль' : m.mode === 'link' ? 'Привязать Telegram'
+    : m.mode === 'unlink' ? 'Отвязать Telegram' : m.mode === 'addPassword' ? 'Добавить пароль' : m.mode === 'delete' ? 'Удалить профиль' : 'Войти через Telegram';
+  const disabled = C.busy ? 'disabled' : '';
+  return `<div class="scrim dialog-wrap" data-act="close"><div class="dialog telegram-dialog" role="dialog" aria-modal="true" aria-labelledby="telegramTitle" data-stop>
+    <h2 id="telegramTitle">${tr(title)}</h2>
+    ${m.profile ? `<form class="entry-form" id="telegramForm" novalidate>
+      <label for="telegramName">${tr('Имя')}</label>
+      <input class="field" id="telegramName" data-keep value="${esc(m.profile.name || '')}" maxlength="80" autocomplete="name" placeholder="${tr('Фамилия необязательна')}">
+      <label for="telegramUser">${tr('Имя пользователя')}</label>
+      <input class="field" id="telegramUser" data-keep value="${esc(m.profile.username ? '@' + m.profile.username : '')}" maxlength="25" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="@anna">
+      <p class="entry-hint">${tr('Имя пользователя должно начинаться с @')}</p>
+      <button class="btn" type="submit" ${disabled}>${tr('Создать профиль')}</button>
+      <button class="btn out" type="button" data-act="telegramExisting" ${disabled}>${tr('У меня уже есть аккаунт')}</button>
+    </form>` : m.needsPassword ? `<form class="entry-form" id="telegramForm" novalidate>
+      ${m.mode === 'unlink' ? `<p class="muted">${tr('Установите пароль для входа в КГМУ.')}</p>` : ''}
+      <label for="telegramPassword">${tr('Новый пароль')}</label>
+      <input class="field" id="telegramPassword" type="password" placeholder="${tr('Минимум 4 символа')}" autocomplete="new-password">
+      <button class="btn" type="submit" ${disabled}>${tr('Сохранить')}</button>
+    </form>` : `<p class="muted" role="status">${tr(m.returned ? 'Проверяем подтверждение Telegram…' : 'Подтвердите действие в Telegram.')}</p>
+      ${m.openFailed ? `<button class="btn telegram-btn" type="button" data-act="telegramOpen">${TELEGRAM_ICON}${tr('Открыть Telegram')}</button>` : ''}`}
+    ${m.error ? `<p class="entry-error" role="alert">${esc(m.error)}</p>` : ''}
+    <button class="btn out" type="button" data-act="close">${tr('Отмена')}</button>
+  </div></div>`;
+}
+
+const TELEGRAM_PENDING_KEY = 'kgmu.telegram.pending.';
+const validTelegramState = (state) => typeof state === 'string' && /^tg_(?:(?:app|web)_)?[a-f0-9]{32}$/.test(state);
+let telegramReady = false, queuedTelegramReturn = null, telegramTimer = 0;
+
+function loadTelegramPending(state) {
+  if (!validTelegramState(state)) return null;
+  try {
+    const pending = JSON.parse(localStorage.getItem(TELEGRAM_PENDING_KEY + state));
+    return pending?.expires > Date.now() && pending.owner === (C.user?.id || '') && /^[a-f0-9]{64}$/.test(pending.proof) ? pending : null;
+  } catch { return null; }
+}
+
+function forgetTelegram(m) {
+  if (m?.type !== 'telegram') return;
+  clearTimeout(telegramTimer);
+  try { localStorage.removeItem(TELEGRAM_PENDING_KEY + m.state); } catch {}
+}
+
+async function openTelegram(m) {
+  if (!m?.url) return;
+  if (!nativeHost) { location.assign(m.url); return; }
+  m.openFailed = !(await nativeRequest('openExternal', { url: m.url })).opened;
+  if (m.openFailed) render();
+}
+
+function startTelegram(mode) {
+  if (C.busy || (mode === 'login' ? hasSession() : !inProfile())) return;
+  run('telegram', async () => {
+    const response = await api('telegramStart', { mode, returnTo: nativeHost ? 'app' : 'web' });
+    const url = new URL(response.url);
+    if (url.origin !== 'https://oauth.telegram.org' || url.pathname !== '/auth' || url.username || url.password ||
+        !validTelegramState(response.state) || !/^[a-f0-9]{64}$/.test(response.proof)) throw new Error(tr(ERRORS.telegram_retry));
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(TELEGRAM_PENDING_KEY) && !loadTelegramPending(key.slice(TELEGRAM_PENDING_KEY.length))) localStorage.removeItem(key);
+    }
+    const pending = { mode, url: url.href, proof: response.proof, owner: C.user?.id || '', expires: Date.now() + 600000 };
+    localStorage.setItem(TELEGRAM_PENDING_KEY + response.state, JSON.stringify(pending));
+    const m = S.modal = { type: 'telegram', state: response.state, ...pending };
+    try { await openTelegram(m); } catch { m.openFailed = true; }
+  });
+}
+
+function continueTelegram(fields = {}) {
+  const m = S.modal;
+  if (m?.type !== 'telegram' || C.busy) return;
+  m.error = '';
+  run('telegram', async () => {
+    try {
+      const callback = m.callback;
+      // A callback needs the proof kept on this device. Repeating it after an interrupted response is safe.
+      const result = await api(callback ? 'telegramFinish' : 'telegramComplete', { state: m.state, proof: m.proof, ...callback, ...fields });
+      if (m !== S.modal) return;
+      m.retries = 0;
+      if (m.callback === callback) m.callback = null;
+      if (result.pending) {
+        queueTelegramCheck(m, Math.min(4000, 700 * 2 ** (m.polls || 0)));
+        m.polls = (m.polls || 0) + 1;
+      } else if (result.profile) {
+        forgetTelegram(m);
+        m.profile = result.profile;
+      } else if (result.needsPassword) {
+        forgetTelegram(m);
+        m.needsPassword = true;
+      } else if (result.deleted) {
+        forgetTelegram(m);
+        endSession(); toast(tr('Профиль удалён'));
+      } else if (result.token) {
+        forgetTelegram(m);
+        await afterLogin(result, Boolean(result.registered));
+      } else if (result.user) {
+        forgetTelegram(m);
+        C.user = result.user; saveCloud(); S.modal = null;
+        if (S.tab === 'group') pullSync(true);
+        toast(tr(m.mode === 'link' ? 'Telegram привязан' : 'Профиль сохранён'));
+      }
+    } catch (error) {
+      if (m === S.modal) {
+        if (!m.profile && !m.needsPassword && ['busy', 'transport'].includes(error.code) && (m.retries || 0) < 2) {
+          m.retries = (m.retries || 0) + 1;
+          queueTelegramCheck(m, 800 * m.retries);
+          return;
+        }
+        m.error = error.message;
+        if (!m.profile && !m.needsPassword) forgetTelegram(m);
+      }
+    }
+  });
+}
+
+function queueTelegramCheck(m, delay) {
+  clearTimeout(telegramTimer);
+  if (document.hidden) return;
+  telegramTimer = setTimeout(() => {
+    if (m !== S.modal || m.profile || m.needsPassword || m.error || document.hidden) return;
+    if (m.expires <= Date.now()) { forgetTelegram(m); m.error = tr(ERRORS.telegram_retry); render(); return; }
+    if (C.busy) queueTelegramCheck(m, 350);
+    else continueTelegram();
+  }, delay);
+}
+
+function acceptTelegramReturn(data) {
+  if (!validTelegramState(data?.state)) return;
+  if (!telegramReady) { queuedTelegramReturn = data; return; }
+  const state = data.state;
+  let m = S.modal;
+  if (m?.type !== 'telegram' || m.state !== state) {
+    const pending = loadTelegramPending(state);
+    if (!pending) return;
+    m = S.modal = { type: 'telegram', state, ...pending };
+    if (pending.mode !== 'login') { S.settings = true; S.settingsTab = 1; }
+  }
+  if (m.profile || m.needsPassword || m.error) return;
+  const code = typeof data.code === 'string' && data.code.length <= 4096 ? data.code : '';
+  if (code || data.error) m.callback = { code, error: data.error === true };
+  m.returned = true;
+  render();
+  queueTelegramCheck(m, 0);
+}
+
+function readTelegramHash() {
+  const prefix = '#telegram-return?';
+  if (!location.hash.startsWith(prefix)) return;
+  const params = new URLSearchParams(location.hash.slice(prefix.length));
+  history.replaceState(null, '', location.pathname + location.search);
+  acceptTelegramReturn({ state: params.get('state'), code: params.get('code'), error: params.has('error') });
+}
+
+function checkTelegramOnReturn() {
+  const m = S.modal;
+  if (nativeHost && m?.type === 'telegram' && !m.openFailed) queueTelegramCheck(m, m.returned ? 0 : 650);
+}
+if (nativeHost) {
+  window.kgmuTelegramReturn = acceptTelegramReturn;
+  window.kgmuTelegramFocus = checkTelegramOnReturn;
+}
+else { readTelegramHash(); window.addEventListener('hashchange', readTelegramHash); }
+window.addEventListener('focus', checkTelegramOnReturn);
+document.addEventListener('visibilitychange', checkTelegramOnReturn);
+
 document.addEventListener('submit', (ev) => {
+  if (ev.target.id === 'telegramForm') {
+    ev.preventDefault();
+    const m = S.modal;
+    if (m?.needsPassword) {
+      const password = document.getElementById('telegramPassword').value;
+      if (password.length >= 4) continueTelegram({ password });
+      else { m.error = tr(ERRORS.password_short); render(); }
+    } else if (m?.profile) {
+      const raw = document.getElementById('telegramUser').value.trim();
+      const fullName = document.getElementById('telegramName').value.trim().replace(/\s+/g, ' ');
+      const username = normUsername(raw);
+      const error = !fullName ? ERRORS.bad_fullname : !raw.startsWith('@') ? 'Имя пользователя должно начинаться с @'
+        : !USERNAME_RE.test(username) ? ERRORS.bad_username : '';
+      if (error) { m.error = tr(error); render(); }
+      else continueTelegram({ profile: { username, fullName } });
+    }
+    return;
+  }
   if (ev.target.id !== 'accountForm') return;
   ev.preventDefault();
   if (C.busy || hasSession()) return;
@@ -2866,7 +3187,7 @@ document.addEventListener('submit', (ev) => {
   const username = normUsername(rawUsername);
   const password = document.getElementById('auPass').value;
   const fullName = reg ? document.getElementById('auFull').value.trim().replace(/\s+/g, ' ') : '';
-  const validation = reg && fullName.split(' ').length < 2 ? ERRORS.bad_fullname
+  const validation = reg && !fullName ? ERRORS.bad_fullname
     : !rawUsername ? 'Введите имя пользователя'
     : !rawUsername.startsWith('@') ? 'Имя пользователя должно начинаться с @'
     : !USERNAME_RE.test(username) ? ERRORS.bad_username
@@ -2904,7 +3225,7 @@ function cloudClick(a, el, v) {
     case 'pfCancel': C.editing = false; C.avatar = null; render(); return true;
     case 'pfSave': {
       const fullName = val('pfFull').trim().replace(/\s+/g, ' '), username = normUsername(val('pfUser'));
-      if (fullName.split(' ').length < 2) { toast(tr(ERRORS.bad_fullname)); return true; }
+      if (!fullName) { toast(tr(ERRORS.bad_fullname)); return true; }
       if (!USERNAME_RE.test(username)) { toast(tr(ERRORS.bad_username)); return true; }
       const p = { fullName, username, avatar: C.avatar || C.user.avatar, group: S.group || '' };
       const pass = val('pfPass');
@@ -2913,12 +3234,29 @@ function cloudClick(a, el, v) {
       return true;
     }
     case 'cloudUp': cloudUpload(false); return true;
+    case 'telegramStart': startTelegram(v); return true;
+    case 'telegramExisting':
+      forgetTelegram(S.modal); S.modal = null; C.authMode = 'login'; C.authError = tr('Войдите с паролем и привяжите Telegram в профиле.'); render(); return true;
+    case 'telegramUnlink':
+      if (inProfile() && C.user.telegramLinked && C.user.hasPassword) {
+        showControl({ kind: 'text', title: tr('Отвязать Telegram'), inputLabel: tr('Пароль'), label: tr('Отвязать Telegram'), password: true })
+          .then((password) => {
+            if (password && inProfile()) run('profile', async () => {
+              const r = await api('telegramUnlink', { password }); C.user = r.user; saveCloud(); toast(tr('Профиль сохранён'));
+            });
+          });
+      }
+      return true;
     case 'cloudDown': if (inProfile()) confirmAction(tr('Восстановить'), tr('Заменить данные на этом устройстве копией из облака?'), () => { if (inProfile()) cloudDownload(); }, tr('Загрузить')); return true;
     case 'autoSync': C.auto = !C.auto; saveCloud(); if (C.auto) cloudChanged(); render(); return true;
     case 'logout': confirmAction(tr('Выйти из профиля'), tr('Данные на устройстве сохранятся.'), () => {
       api('logout').catch(() => {}); C.authError = ''; endSession();
     }, tr('Выйти')); return true;
     case 'deleteAccount': {
+      if (C.user.hasPassword === false) {
+        confirmAction(tr('Удалить профиль'), tr('Подтвердите удаление профиля и облачной копии через Telegram.'), () => startTelegram('delete'), tr('Продолжить'), true);
+        return true;
+      }
       showControl({ kind: 'text', title: tr('Удалить профиль'), message: tr('Чтобы удалить профиль и облачную копию навсегда, введите пароль. Данные на устройстве сохранятся.'), inputLabel: tr('Пароль'), label: tr('Удалить'), password: true, danger: true }).then((password) => {
         if (password) run('auth', async () => { await api('deleteAccount', { password }); endSession(); toast(tr('Профиль удалён')); });
       });
@@ -2952,7 +3290,7 @@ document.getElementById('backupInput').addEventListener('change', async (ev) => 
 
 /* ======================= «Моя группа»: группа, объявления, личные пропуски ======================= */
 const NEWS_DAYS = 21;
-const APP_VERSION = '2.4.9';
+const APP_VERSION = '2.4.10';
 const TEST_TRAINER_URL = 'https://zsasq1.github.io/test-trainer/';
 const TG_LINK = 'https://t.me/kgmuraspisanie';
 const G = { data: LS.get('groupData', null), at: 0, pulling: false, error: null, tab: LS.get('groupTab', 'news') };
@@ -3121,7 +3459,7 @@ function membersTab(d) {
     <button class="btn" style="width:auto;padding:0 18px;height:46px;background:var(--success)" data-act="memberAdd" ${C.busy ? 'disabled' : ''}>${icon('add')}</button></div>
     <div class="dim" style="font-size:12px;margin-top:6px">${tr('Имя пользователя указано в профиле одногруппника.')}</div></div>`;
   h += d.members.map((m) => `<div class="card click" style="--a:${m.creator ? 'var(--warning)' : m.starosta ? 'var(--secondary)' : 'var(--stroke)'};border-radius:18px" data-act="member" data-id="${m.id}">
-    <div class="row" style="gap:12px">${avatarHtml(m.avatar)}<div class="grow" style="min-width:0"><div style="font-weight:800">${esc(m.fullName)}${m.id === myId() ? ` <span class="dim" style="font-weight:500">(${tr('вы')})</span>` : ''}</div>
+    <div class="row" style="gap:12px">${avatarHtml(m.avatar, 44, m.id === myId() ? C.user.telegramLinked : m.telegramLinked)}<div class="grow" style="min-width:0"><div style="font-weight:800">${esc(m.fullName)}${m.id === myId() ? ` <span class="dim" style="font-weight:500">(${tr('вы')})</span>` : ''}</div>
     <div style="font-size:13px;color:var(--primary)">@${esc(m.username)}</div>${m.creator || m.starosta || m.role ? `<div class="chips" style="margin-top:4px">${badges(m)}</div>` : ''}</div></div></div>`).join('');
   h += g.creatorId === myId()
     ? `<button class="btn out" style="--a:var(--secondary);height:44px;margin-top:14px" data-act="gDelete">${tr('Удалить группу')}</button>`
@@ -3169,7 +3507,7 @@ function groupModal(m) {
     const d = G.data, u = d && d.members.find((x) => x.id === m.id);
     if (!u) { S.modal = null; return ''; }
     const g = d.group, iAmCreator = g.creatorId === myId(), mgr = canManage(), self = u.id === myId();
-    return wrap(`<div class="row" style="gap:14px">${avatarHtml(u.avatar, 60)}<div class="grow" style="min-width:0"><div style="font-size:21px;font-weight:800">${esc(u.fullName)}</div>
+    return wrap(`<div class="row" style="gap:14px">${avatarHtml(u.avatar, 60, u.id === myId() ? C.user.telegramLinked : u.telegramLinked)}<div class="grow" style="min-width:0"><div style="font-size:21px;font-weight:800">${esc(u.fullName)}</div>
       <div style="color:var(--primary);font-weight:700">@${esc(u.username)}</div></div></div><div class="chips" style="margin-top:10px">${badges(u)}</div>
       ${mgr ? `<div class="lbl">${tr('Роль в группе')}</div><div class="row" style="gap:8px"><input class="field grow" id="gmRole" data-keep maxlength="40" value="${esc(u.role)}" placeholder="${tr('Например: Профорг, Журнал')}">
         <button class="btn" style="width:auto;padding:0 16px;height:46px" data-act="memberRole" data-id="${u.id}">${tr('Сохранить')}</button></div>
@@ -3298,7 +3636,7 @@ function appHeader() {
     <div class="header-actions">
       <button class="iconbtn langbtn" data-act="lang" aria-label="${tr('Язык')}">${LANG.toUpperCase()}</button>
       <button class="iconbtn" data-act="settings" aria-label="${tr('Настройки')}">${icon('gear')}</button>
-      <button class="profile-avatar-button" data-act="openProfile" aria-label="${tr('Профиль')}">${avatarHtml(C.user.avatar, 36)}</button>
+      <button class="profile-avatar-button" data-act="openProfile" aria-label="${tr('Профиль')}">${avatarHtml(C.user.avatar, 36, C.user.telegramLinked)}</button>
     </div>
   </header>`;
 }
@@ -3862,7 +4200,7 @@ function render() {
     updateView(app, authScreen());
     delete app.dataset.ai;
     nav.hidden = true; updateView(nav, ''); navState = '';
-    updateView(layer, S.modal?.type === 'lang' ? modalHtml(now) : ''); shown = {};
+    updateView(layer, ['lang', 'telegram'].includes(S.modal?.type) ? modalHtml(now) : ''); shown = {};
     restoreFields();
     nextBoundary = Infinity;
     return;
@@ -4062,7 +4400,7 @@ document.addEventListener('click', (ev) => {
   if (stop && !stop.contains(el)) return;
   if (stop && el.classList.contains('scrim')) return; // клик внутри окна
   const a = el.dataset.act, v = el.dataset.v, m = S.modal;
-  if (!hasSession() && !['authMode', 'srvSave', 'lang', 'setLang', 'close'].includes(a)) return;
+  if (!hasSession() && !['authMode', 'srvSave', 'lang', 'setLang', 'close', 'telegramStart', 'telegramOpen', 'telegramExisting'].includes(a)) return;
   const keepText = () => { const t = document.getElementById('hwText'); if (t && m) m.text = t.value; };
   if (a === 'pickControl') { pickControlField(v); return; }
   if (a.startsWith('uni')) { officialAction(a, v); return; }
@@ -4070,6 +4408,9 @@ document.addEventListener('click', (ev) => {
   switch (a) {
     case 'openTestTrainer':
       if (nativeHost) { ev.preventDefault(); openExternal(TEST_TRAINER_URL); }
+      return;
+    case 'telegramOpen':
+      if (m?.type === 'telegram') openTelegram(m).catch((error) => toast(error.message));
       return;
     case 'tab':
       S.tab = el.dataset.tab; S.modal = null; window.scrollTo(0, 0); render();
@@ -4138,7 +4479,7 @@ document.addEventListener('click', (ev) => {
     case 'week': S.weekSel += +el.dataset.d; break;
     case 'day': S.weekSel = +el.dataset.d; break;
     case 'open': S.modal = { type: 'lesson', key: el.dataset.key }; break;
-    case 'close': S.modal = null; break;
+    case 'close': forgetTelegram(S.modal); S.modal = null; break;
     case 'hwTarget': keepText(); m.toNext = v === '1'; break;
     case 'hwForGroup': keepText(); m.forGroup = !m.forGroup; break;
     case 'dutySet': { const l = findLesson(m.key); if (!l) return;
@@ -4251,7 +4592,7 @@ document.addEventListener('touchend', () => {
     if (d.sh.parentElement) d.sh.parentElement.style.background = '';
   }
 });
-document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { if (finishControl()) { ev.preventDefault(); return; } if (S.modal) S.modal = null; else if (S.settings) S.settings = false; else return; render(); } });
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { if (finishControl()) { ev.preventDefault(); return; } if (S.modal) { forgetTelegram(S.modal); S.modal = null; } else if (S.settings) S.settings = false; else return; render(); } });
 if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => S.mode === 'SYSTEM' && render());
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); if (S.tab === 'group') pullSync(true); } });
 
@@ -4265,6 +4606,8 @@ window.addEventListener('storage', (ev) => {
   applyTheme();
   LS.set('accountStorage', true);
   try { await startAndroid(); } catch (error) { toast(error.message); }
+  telegramReady = true;
+  if (queuedTelegramReturn) { acceptTelegramReturn(queuedTelegramReturn); queuedTelegramReturn = null; }
   if (hasSession() && !S.schedule) {
     if (nativeHost || LS.get('universitySetupPending', false)) await restoreCachedSchedule();
     else await openWebSchedule();
