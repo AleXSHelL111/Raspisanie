@@ -18,39 +18,43 @@ async function finishTelegramReturn() {
     return;
   }
   const returnParams = new URLSearchParams({ state });
+  const code = params.get('code');
+  if (code && code.length <= 4096) returnParams.set('code', code);
+  if (params.has('error')) returnParams.set('error', '1');
   if (state.startsWith('tg_web_')) {
-    if (params.has('code')) returnParams.set('code', params.get('code'));
-    if (params.has('error')) returnParams.set('error', '1');
     location.replace('/#telegram-return?' + returnParams);
     return;
   }
+  const website = new URL('/', location.origin).href;
+  const androidReturn = state.startsWith('tg_app_') && /Android/i.test(navigator.userAgent);
+  const returnLinks = document.getElementById('returnLinks');
+  if (androidReturn && returnLinks) {
+    document.getElementById('returnToApp').href = 'intent://' + location.host + '/telegram-return/?' + returnParams +
+      '#Intent;scheme=https;package=com.alexshell.raspisanie;S.browser_fallback_url=' + encodeURIComponent(website) + ';end';
+    returnLinks.hidden = false;
+    statusElement.textContent = 'Вернитесь в КГМУ, чтобы завершить вход.';
+  }
 
   const request = new AbortController();
-  const timer = setTimeout(() => request.abort(), 25000);
+  const timer = setTimeout(() => request.abort(), 12000);
   try {
     const response = await fetch(endpoint, {
       method: 'POST',
       credentials: 'omit',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'telegramCallback', state, code: params.get('code'), error: params.has('error') }),
+      body: JSON.stringify({ action: 'telegramCallback', state, code: returnParams.get('code'), error: params.has('error') }),
       signal: request.signal,
     });
     if (!response.ok) throw new Error('Invalid response');
     const result = await response.json();
     if (!result.ok || !messages.has(result.status)) throw new Error('Invalid status');
     if (state.startsWith('tg_app_')) {
-      const website = new URL('/', location.origin).href;
-      if (/Android/i.test(navigator.userAgent)) {
-        const appLink = 'intent://' + location.host + '/telegram-return/?' + returnParams +
-          '#Intent;scheme=https;package=com.alexshell.raspisanie;S.browser_fallback_url=' + encodeURIComponent(website) + ';end';
-        setTimeout(() => { if (!document.hidden) location.replace(website); }, 1200);
-        location.replace(appLink);
-      } else location.replace(website);
+      if (!androidReturn) location.replace(website);
       return;
     }
     statusElement.textContent = messages.get(result.status);
   } catch {
-    statusElement.textContent = 'Не удалось проверить ответ сервера. Вернитесь в КГМУ и нажмите «Продолжить». Если подтверждение не появилось, начните вход заново.';
+    if (!androidReturn) statusElement.textContent = 'Не удалось проверить ответ сервера. Вернитесь в КГМУ и попробуйте снова.';
   } finally {
     clearTimeout(timer);
   }
