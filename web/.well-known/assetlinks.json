@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.alexshell.raspisanie",
+      "sha256_cert_fingerprints": ["9E:0C:26:AA:B5:5F:A4:B3:E4:9D:B2:58:C8:4F:E7:06:E2:B4:07:7A:97:26:7E:3A:BB:33:96:EF:FA:AB:EB:F0"]
+    }
+  }
+]
