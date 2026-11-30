@@ -1507,6 +1507,15 @@ Object.assign(I18N, {
     "en": "Checking Telegram confirmation…", "de": "Telegram-Bestätigung wird geprüft…", "fr": "Vérification de la confirmation Telegram…",
     "es": "Comprobando la confirmación de Telegram…", "ar": "جارٍ التحقق من تأكيد تيليجرام…", "zh": "正在验证 Telegram 确认…"
   },
+  "Подтверждение не пришло. Повторите вход через Telegram.": {
+    "en": "Confirmation did not arrive. Try signing in with Telegram again.", "de": "Keine Bestätigung erhalten. Melde dich erneut mit Telegram an.",
+    "fr": "Confirmation non reçue. Réessayez la connexion avec Telegram.", "es": "No llegó la confirmación. Intenta entrar con Telegram de nuevo.",
+    "ar": "لم يصل التأكيد. حاول تسجيل الدخول عبر تيليجرام مرة أخرى.", "zh": "尚未收到确认。请重新使用 Telegram 登录。"
+  },
+  "Повторить вход через Telegram": {
+    "en": "Try Telegram again", "de": "Telegram erneut öffnen", "fr": "Réessayer avec Telegram",
+    "es": "Volver a abrir Telegram", "ar": "أعد فتح تيليجرام", "zh": "重试 Telegram"
+  },
   "Войдите с паролем и привяжите Telegram в профиле.": {
     "en": "Log in with your password, then link Telegram in your profile."
   },
@@ -2292,13 +2301,14 @@ function inProfile() {
   return hasSession() && S.settings && S.settingsTab === 1;
 }
 
-async function api(action, params) {
+async function api(action, params, maxWait = Infinity) {
   if (!C.url) throw new Error(tr(ERRORS.no_server));
   const token = C.token;
   let j;
   try {
     const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = setTimeout(() => ctl && ctl.abort(), action === 'backupSave' || action === 'backupLoad' ? 60000 : 30000);
+    const timeout = { telegramStart: 12000, telegramComplete: 8000, telegramFinish: 16000, backupSave: 60000, backupLoad: 60000 }[action] || 30000;
+    const timer = setTimeout(() => ctl && ctl.abort(), Math.min(timeout, maxWait));
     try {
       const r = await fetch(C.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, token }, params || {})), signal: ctl ? ctl.signal : undefined });
       j = await r.json();
@@ -2879,8 +2889,10 @@ async function afterLogin(r, isRegistration) {
   S.settingsTab = 1;
   if (openSchedule) window.scrollTo(0, 0);
   if (openSchedule) {
-    await openWebSchedule();
-    if (r.token === C.token) { pullSync(true); refreshOfficialSchedule(); }
+    render();
+    void openWebSchedule().then(() => {
+      if (r.token === C.token) { pullSync(true); refreshOfficialSchedule(); }
+    });
     return;
   }
   if (nativeHost) await applyNativeSnapshot(await nativeRequest('loadAccount', { token: r.token, user: r.user }));
@@ -2891,17 +2903,19 @@ async function afterLogin(r, isRegistration) {
   if (isRegistration) LS.set('universitySetupPending', true);
   if (LS.get('universitySetupPending', false) && !scheduleReady() && !nativePending) officialOpen(true);
   else render();
-  if (!isRegistration) {
-    const localSchedule = S.schedule;
-    try {
-      const backup = await api('backupInfo');
-      if (!S.loading && localSchedule === S.schedule && backup.updated && (!C.syncAt || backup.updated > C.syncAt)) {
-        S.settings = true; S.settingsTab = 1;
-        S.modal = { type: 'restoreAsk', updated: backup.updated };
-      }
-    } catch (e) { if (r.token === C.token) toast(e.message); }
-  }
+  if (!isRegistration) void checkCloudBackupAfterLogin(r.token, S.schedule);
   if (r.token === C.token) { pullSync(true); refreshOfficialSchedule(); }
+}
+
+async function checkCloudBackupAfterLogin(token, localSchedule) {
+  try {
+    const backup = await api('backupInfo');
+    if (token === C.token && !S.modal && !S.loading && localSchedule === S.schedule && backup.updated && (!C.syncAt || backup.updated > C.syncAt)) {
+      S.settings = true; S.settingsTab = 1;
+      S.modal = { type: 'restoreAsk', updated: backup.updated };
+      render();
+    }
+  } catch (e) { if (token === C.token) toast(e.message); }
 }
 /* ----- Экран профиля (Настройки → Профиль) ----- */
 function serverCard() {
@@ -3014,14 +3028,16 @@ function telegramDialog(m) {
       <label for="telegramPassword">${tr('Новый пароль')}</label>
       <input class="field" id="telegramPassword" type="password" placeholder="${tr('Минимум 4 символа')}" autocomplete="new-password">
       <button class="btn" type="submit" ${disabled}>${tr('Сохранить')}</button>
-    </form>` : `<p class="muted" role="status">${tr(m.returned ? 'Проверяем подтверждение Telegram…' : 'Подтвердите действие в Telegram.')}</p>
-      ${m.openFailed ? `<button class="btn telegram-btn" type="button" data-act="telegramOpen">${TELEGRAM_ICON}${tr('Открыть Telegram')}</button>` : ''}`}
+    </form>` : `${m.error ? '' : `<p class="muted" role="status">${tr(m.checkUntil ? 'Проверяем подтверждение Telegram…' : 'Подтвердите действие в Telegram.')}</p>`}
+      ${m.error ? `<button class="btn telegram-btn" type="button" data-act="telegramRestart">${TELEGRAM_ICON}${tr('Повторить вход через Telegram')}</button>` :
+        m.openFailed ? `<button class="btn telegram-btn" type="button" data-act="telegramOpen">${TELEGRAM_ICON}${tr('Открыть Telegram')}</button>` : ''}`}
     ${m.error ? `<p class="entry-error" role="alert">${esc(m.error)}</p>` : ''}
     <button class="btn out" type="button" data-act="close">${tr('Отмена')}</button>
   </div></div>`;
 }
 
 const TELEGRAM_PENDING_KEY = 'kgmu.telegram.pending.';
+const TELEGRAM_CONFIRM_WAIT_MS = 20000;
 const validTelegramState = (state) => typeof state === 'string' && /^tg_(?:(?:app|web)_)?[a-f0-9]{32}$/.test(state);
 let telegramReady = false, queuedTelegramReturn = null, telegramTimer = 0;
 
@@ -3042,7 +3058,7 @@ function forgetTelegram(m) {
 async function openTelegram(m) {
   if (!m?.url) return;
   if (!nativeHost) { location.assign(m.url); return; }
-  m.openFailed = !(await nativeRequest('openExternal', { url: m.url })).opened;
+  m.openFailed = !(await nativeRequest('openTelegram', { url: m.url })).opened;
   if (m.openFailed) render();
 }
 
@@ -3068,20 +3084,22 @@ function continueTelegram(fields = {}) {
   if (m?.type !== 'telegram' || C.busy) return;
   m.error = '';
   run('telegram', async () => {
+    const callback = m.callback;
     try {
-      const callback = m.callback;
       // A callback needs the proof kept on this device. Repeating it after an interrupted response is safe.
-      const result = await api(callback ? 'telegramFinish' : 'telegramComplete', { state: m.state, proof: m.proof, ...callback, ...fields });
+      const maxWait = m.checkUntil && !m.profile && !m.needsPassword ? Math.max(1, m.checkUntil - Date.now()) : Infinity;
+      const result = await api(callback ? 'telegramFinish' : 'telegramComplete', { state: m.state, proof: m.proof, ...callback, ...fields }, maxWait);
       if (m !== S.modal) return;
       m.retries = 0;
-      if (m.callback === callback) m.callback = null;
       if (result.pending) {
-        queueTelegramCheck(m, Math.min(4000, 700 * 2 ** (m.polls || 0)));
+        queueTelegramCheck(m, Math.min(2000, 450 * 2 ** (m.polls || 0)));
         m.polls = (m.polls || 0) + 1;
       } else if (result.profile) {
+        m.callback = null;
         forgetTelegram(m);
         m.profile = result.profile;
       } else if (result.needsPassword) {
+        m.callback = null;
         forgetTelegram(m);
         m.needsPassword = true;
       } else if (result.deleted) {
@@ -3098,13 +3116,13 @@ function continueTelegram(fields = {}) {
       }
     } catch (error) {
       if (m === S.modal) {
-        if (!m.profile && !m.needsPassword && ['busy', 'transport'].includes(error.code) && (m.retries || 0) < 2) {
+        if (m.callback && m.callback !== callback) { queueTelegramCheck(m, 0); return; }
+        if (!m.profile && !m.needsPassword && ['busy', 'transport'].includes(error.code) && (m.retries || 0) < 1 && Date.now() < m.checkUntil) {
           m.retries = (m.retries || 0) + 1;
           queueTelegramCheck(m, 800 * m.retries);
           return;
         }
         m.error = error.message;
-        if (!m.profile && !m.needsPassword) forgetTelegram(m);
       }
     }
   });
@@ -3115,7 +3133,11 @@ function queueTelegramCheck(m, delay) {
   if (document.hidden) return;
   telegramTimer = setTimeout(() => {
     if (m !== S.modal || m.profile || m.needsPassword || m.error || document.hidden) return;
-    if (m.expires <= Date.now()) { forgetTelegram(m); m.error = tr(ERRORS.telegram_retry); render(); return; }
+    if (m.expires <= Date.now() || (m.checkUntil && m.checkUntil <= Date.now())) {
+      m.error = tr('Подтверждение не пришло. Повторите вход через Telegram.');
+      render();
+      return;
+    }
     if (C.busy) queueTelegramCheck(m, 350);
     else continueTelegram();
   }, delay);
@@ -3132,10 +3154,11 @@ function acceptTelegramReturn(data) {
     m = S.modal = { type: 'telegram', state, ...pending };
     if (pending.mode !== 'login') { S.settings = true; S.settingsTab = 1; }
   }
-  if (m.profile || m.needsPassword || m.error) return;
+  if (m.profile || m.needsPassword) return;
   const code = typeof data.code === 'string' && data.code.length <= 4096 ? data.code : '';
   if (code || data.error) m.callback = { code, error: data.error === true };
-  m.returned = true;
+  m.error = '';
+  m.checkUntil = Date.now() + TELEGRAM_CONFIRM_WAIT_MS;
   render();
   queueTelegramCheck(m, 0);
 }
@@ -3150,7 +3173,9 @@ function readTelegramHash() {
 
 function checkTelegramOnReturn() {
   const m = S.modal;
-  if (nativeHost && m?.type === 'telegram' && !m.openFailed) queueTelegramCheck(m, m.returned ? 0 : 650);
+  if (!nativeHost || m?.type !== 'telegram' || m.openFailed || m.profile || m.needsPassword || m.error || document.hidden) return;
+  if (!m.checkUntil) { m.checkUntil = Date.now() + TELEGRAM_CONFIRM_WAIT_MS; render(); }
+  queueTelegramCheck(m, m.callback ? 0 : 350);
 }
 if (nativeHost) {
   window.kgmuTelegramReturn = acceptTelegramReturn;
@@ -4400,7 +4425,7 @@ document.addEventListener('click', (ev) => {
   if (stop && !stop.contains(el)) return;
   if (stop && el.classList.contains('scrim')) return; // клик внутри окна
   const a = el.dataset.act, v = el.dataset.v, m = S.modal;
-  if (!hasSession() && !['authMode', 'srvSave', 'lang', 'setLang', 'close', 'telegramStart', 'telegramOpen', 'telegramExisting'].includes(a)) return;
+  if (!hasSession() && !['authMode', 'srvSave', 'lang', 'setLang', 'close', 'telegramStart', 'telegramOpen', 'telegramRestart', 'telegramExisting'].includes(a)) return;
   const keepText = () => { const t = document.getElementById('hwText'); if (t && m) m.text = t.value; };
   if (a === 'pickControl') { pickControlField(v); return; }
   if (a.startsWith('uni')) { officialAction(a, v); return; }
@@ -4411,6 +4436,9 @@ document.addEventListener('click', (ev) => {
       return;
     case 'telegramOpen':
       if (m?.type === 'telegram') openTelegram(m).catch((error) => toast(error.message));
+      return;
+    case 'telegramRestart':
+      if (m?.type === 'telegram' && !C.busy) { forgetTelegram(m); S.modal = null; startTelegram(m.mode); }
       return;
     case 'tab':
       S.tab = el.dataset.tab; S.modal = null; window.scrollTo(0, 0); render();
