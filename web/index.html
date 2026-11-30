@@ -2209,12 +2209,12 @@ function exportData(withFile = true) {
     file: withFile ? LS.get('file', null) : null,
   };
 }
-async function importData(d) {
+async function importData(d, canApply) {
   const token = C.token;
   if (!hasSession()) return false;
   if (!d || d.app !== 'kgmu') throw new Error(tr('Это не файл копии КГМУ расписания'));
   const sch = d.file ? await parseScheduleInBackground(b64.dec(d.file)) : null;
-  if (token !== C.token) return false;
+  if (token !== C.token || (canApply && !canApply())) return false;
   if (sch && !sch.lessons.length) throw new Error(tr('В файле не найдено ни одного занятия'));
   const st = d.settings || {};
   if (typeof st.aiRules === 'string') LS.set('aiRules', st.aiRules);
@@ -2246,7 +2246,11 @@ function cloudChanged() {
   if (!C.token || !C.auto || !C.url) return;
   clearTimeout(cloudTimer);
   const token = C.token;
-  cloudTimer = setTimeout(() => { if (token === C.token) cloudUpload(true); }, 20000);
+  cloudTimer = setTimeout(() => {
+    if (token !== C.token) return;
+    if (C.busy === 'auth' || S.loading) cloudChanged();
+    else cloudUpload(true);
+  }, 20000);
 }
 async function cloudUpload(silent) {
   const go = async () => {
@@ -2265,12 +2269,32 @@ async function cloudDownload() {
   await run('download', async () => {
     const r = await api('backupLoad');
     if (!r.data) { toast(tr('В облаке пока нет копии')); return; }
-    const backup = backupFromResponse(r);
-    if (!await importData(backup)) return;
-    if (backup.file) LS.set('fileSynced', hashStr(backup.file));
-    C.syncAt = r.updated || new Date().toISOString(); saveCloud();
-    toast(tr('Данные загружены из облака'));
+    if (await applyCloudBackup(r)) toast(tr('Данные загружены из облака'));
   });
+}
+async function applyCloudBackup(response, canApply) {
+  const backup = backupFromResponse(response);
+  if (!await importData(backup, canApply)) return false;
+  if (backup.file) LS.set('fileSynced', hashStr(backup.file));
+  C.syncAt = response.updated || new Date().toISOString();
+  saveCloud();
+  return true;
+}
+async function openWebSchedule() {
+  const token = C.token;
+  if (!S.schedule) await restoreCachedSchedule();
+  const canApply = () => token === C.token && !S.schedule && !S.group && !S.hw.length && !S.edits.length &&
+    !C.syncAt && !LS.get('file', null);
+  if (!canApply()) { render(); return; }
+  S.loading = true; render();
+  try {
+    const backup = await api('backupLoad');
+    if (backup.data && canApply()) await applyCloudBackup(backup, canApply);
+  } catch (error) {
+    if (token === C.token) toast(error.message);
+  } finally {
+    if (token === C.token) { S.loading = false; render(); }
+  }
 }
 // Derived data only. The account's original workbook remains the source of truth.
 const PARSED_CACHE_VERSION = 1;
@@ -2719,8 +2743,15 @@ async function afterLogin(r, isRegistration) {
   resetAccountData();
   if (!LS.get('lang', null)) { LANG = language; LS.set('lang', LANG); applyLang(); }
   saveCloud();
-  S.settings = !LS.get('file', null);
+  const openSchedule = !nativeHost && !isRegistration;
+  S.settings = !openSchedule && !LS.get('file', null);
   S.settingsTab = 1;
+  if (openSchedule) window.scrollTo(0, 0);
+  if (openSchedule) {
+    await openWebSchedule();
+    if (r.token === C.token) { pullSync(true); refreshOfficialSchedule(); }
+    return;
+  }
   if (nativeHost) await applyNativeSnapshot(await nativeRequest('loadAccount', { token: r.token, user: r.user }));
   if (!S.schedule) await restoreCachedSchedule();
   if (r.token !== C.token) return;
@@ -2800,8 +2831,8 @@ function screenProfile() {
   h += `<div class="section" style="color:var(--primary)">${tr('Синхронизация')}</div><div class="card">
     <div class="muted" style="font-size:13px">${tr('ДЗ, правки расписания, настройки и сам файл расписания сохраняются в облаке. Войдите под тем же именем пользователя на другом телефоне или на сайте — и всё перенесётся.')}</div>
     <div style="font-size:13px;margin-top:6px">${C.syncAt ? tr('Последнее сохранение: {0}', fmtWhen(C.syncAt)) : tr('Ещё не сохранялось')}</div>
-    <div class="row" style="margin-top:10px"><button class="btn" style="height:46px" data-act="cloudUp" ${C.busy ? 'disabled' : ''}>${C.busy === 'upload' ? tr('Сохраняю…') : '☁↑ ' + tr('Сохранить')}</button>
-    <button class="btn out" style="height:46px" data-act="cloudDown" ${C.busy ? 'disabled' : ''}>${C.busy === 'download' ? tr('Загружаю…') : '☁↓ ' + tr('Загрузить')}</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn" style="height:46px" data-act="cloudUp" ${C.busy || S.loading ? 'disabled' : ''}>${C.busy === 'upload' ? tr('Сохраняю…') : '☁↑ ' + tr('Сохранить')}</button>
+    <button class="btn out" style="height:46px" data-act="cloudDown" ${C.busy || S.loading ? 'disabled' : ''}>${C.busy === 'download' ? tr('Загружаю…') : '☁↓ ' + tr('Загрузить')}</button></div>
     <div class="row" style="padding:10px 0 0"><span class="grow">${tr('Автосохранение после изменений')}</span><button class="switch ${C.auto ? 'on' : ''}" data-act="autoSync"></button></div></div>`;
   h += backupCard();
   h += `<div class="section" style="color:var(--muted)">${tr('Аккаунт')}</div><div class="card" style="--a:var(--stroke)">
@@ -3251,7 +3282,7 @@ function profileSchedule() {
   </section>`;
 }
 function scheduleEmpty() {
-  if (S.loading) return `<div class="card schedule-empty schedule-loading" role="status">${tr('Читаю файл…')}</div>`;
+  if (S.loading) return `<div class="card schedule-empty schedule-loading" role="status">${tr('Загрузка…')}</div>`;
   const title = !S.schedule ? tr('Загрузите файл расписания') : !S.group ? tr('Выберите свою группу') : tr('Выберите свой поток');
   return `<section class="card schedule-empty"><span class="surface-icon" aria-hidden="true">${icon('date')}</span>
     <h2>${title}</h2>
@@ -4234,7 +4265,10 @@ window.addEventListener('storage', (ev) => {
   applyTheme();
   LS.set('accountStorage', true);
   try { await startAndroid(); } catch (error) { toast(error.message); }
-  if (hasSession() && !S.schedule) await restoreCachedSchedule();
+  if (hasSession() && !S.schedule) {
+    if (nativeHost || LS.get('universitySetupPending', false)) await restoreCachedSchedule();
+    else await openWebSchedule();
+  }
   if (hasSession() && nativePending) { S.settings = true; S.settingsTab = 1; }
   queueNativeSave();
   if (hasSession() && LS.get('universitySetupPending', false) && !scheduleReady() && !nativePending) officialOpen(true);
