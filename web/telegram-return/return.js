@@ -13,8 +13,15 @@ async function finishTelegramReturn() {
   const params = new URLSearchParams(location.search);
   if (location.search || location.hash) history.replaceState(null, '', location.pathname);
   const state = params.get('state');
-  if (!/^tg_[a-f0-9]{32}$/.test(state || '')) {
+  if (!/^tg_(?:(?:app|web)_)?[a-f0-9]{32}$/.test(state || '')) {
     statusElement.textContent = messages.get('expired');
+    return;
+  }
+  const returnParams = new URLSearchParams({ state });
+  if (state.startsWith('tg_web_')) {
+    if (params.has('code')) returnParams.set('code', params.get('code'));
+    if (params.has('error')) returnParams.set('error', '1');
+    location.replace('/#telegram-return?' + returnParams);
     return;
   }
 
@@ -31,6 +38,16 @@ async function finishTelegramReturn() {
     if (!response.ok) throw new Error('Invalid response');
     const result = await response.json();
     if (!result.ok || !messages.has(result.status)) throw new Error('Invalid status');
+    if (state.startsWith('tg_app_')) {
+      const website = new URL('/', location.origin).href;
+      if (/Android/i.test(navigator.userAgent)) {
+        const appLink = 'intent://' + location.host + '/telegram-return/?' + returnParams +
+          '#Intent;scheme=https;package=com.alexshell.raspisanie;S.browser_fallback_url=' + encodeURIComponent(website) + ';end';
+        setTimeout(() => { if (!document.hidden) location.replace(website); }, 1200);
+        location.replace(appLink);
+      } else location.replace(website);
+      return;
+    }
     statusElement.textContent = messages.get(result.status);
   } catch {
     statusElement.textContent = 'Не удалось проверить ответ сервера. Вернитесь в КГМУ и нажмите «Продолжить». Если подтверждение не появилось, начните вход заново.';
